@@ -28,6 +28,20 @@ describe('R10 fetchCoupon', () => {
     expect(coupon.code).toBe('SAVE10');
   });
 
+  test('is still waiting for the catalog service after 40 ms', async () => {
+    let hasAnswered = false;
+    const lookup = fetchCoupon('SAVE10').then(() => {
+      hasAnswered = true;
+    });
+
+    await vi.advanceTimersByTimeAsync(40);
+
+    // R10: the wait is about 50 ms, so there is no answer yet at 40 ms
+    expect(hasAnswered).toBe(false);
+    await vi.runAllTimersAsync();
+    await lookup;
+  });
+
   test('rejects with the unknown-code error', async () => {
     // The expectation is attached first, so the rejection is handled when the timer fires
     const expectation = expect(fetchCoupon('SAVE99')).rejects.toThrow(

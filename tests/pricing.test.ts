@@ -83,6 +83,15 @@ describe('R2 subtotal', () => {
     expect(result).toBe(1100);
   });
 
+  test('rounds the sum, so decimal prices do not drift', () => {
+    const cart = [aCartItem({ unitPrice: 0.1 }), aCartItem({ unitPrice: 0.2 })];
+
+    const result = subtotal(cart);
+
+    // 0.10 + 0.20 = 0.30 (floating point alone gives 0.30000000000000004)
+    expect(result).toBe(0.3);
+  });
+
   test('gives 0 for an empty cart', () => {
     const result = subtotal([]);
 

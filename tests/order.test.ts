@@ -147,6 +147,13 @@ describe('R8 calculateOrder', () => {
     });
   });
 
+  test('rounds the total to 2 decimals', () => {
+    const order = calculateOrder([aCartItem({ unitPrice: 19.99 })]);
+
+    // vat 19.99 x 0.14 = 2.7986 -> 2.80, shipping 50, total 19.99 + 2.80 + 50 = 72.79
+    expect(order.total).toBe(72.79);
+  });
+
   test('returns 0 for every field of an empty cart', () => {
     const order = calculateOrder([]);
 
