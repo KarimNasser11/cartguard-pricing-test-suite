@@ -1,0 +1,20 @@
+{
+  "name": "cartguard-pricing-test-suite",
+  "version": "1.0.0",
+  "description": "Cart pricing engine for the fictional Nile Gadgets store, protected by a requirements-driven Vitest suite",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "private": true
+}
