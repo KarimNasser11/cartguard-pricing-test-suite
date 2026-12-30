@@ -1,6 +1,6 @@
 # CartGuard Pricing Test Suite
 
-The pricing engine of Nile Gadgets, a fictional online store, and the Vitest suite that protects it. The engine calculates line totals, tier discounts, coupons, VAT and shipping. The suite has 73 test cases, and it was checked by seeding faults into the engine: it catches all 21 faults that can change the behaviour.
+The pricing engine of Nile Gadgets, a fictional online store, and the Vitest suite that protects it. The engine calculates line totals, tier discounts, coupons, VAT and shipping. The suite has 75 test cases, and it was checked by seeding faults into the engine: it catches all 21 faults that can change the behaviour.
 
 > This is a reference solution for Course 2, Programming Foundations for QA Automation (TypeScript & Git). See [AI use](#ai-use) for how it was made.
 
@@ -51,9 +51,9 @@ Names in quotes are test names. A row of a `test.each` table is described by its
 | R5 Order of discounts | "takes the coupon from the amount left after the tier discount", "checks the SAVE20 minimum against the subtotal before discounts" | FLAT50 with 200, 50 and 49.99 left. "never lets FLAT50 take the discounted amount below 0" | `order.test.ts`, `coupons.test.ts` |
 | R6 VAT | "is 14% of the discounted amount by default", "uses the VAT_RATE from the environment" | "does not include shipping", "is rounded to 2 decimals" | `order.test.ts` |
 | R7 Shipping | "uses the FREE_SHIPPING_THRESHOLD from the environment", threshold 750 | Amounts 499.99 and 500, an empty cart, an amount of 0 with one item | `order.test.ts` |
-| R8 Order breakdown | "returns the full breakdown of the worked example" (total 959.31), "rounds the total to 2 decimals" | "charges shipping when a subtotal of exactly 500 drops to 450 after the tier" (total 563), "ships free when the discounts leave exactly 500", "returns 0 for every field of an empty cart", "rejects an unknown coupon code", "rejects SAVE20 when the subtotal is 799.99" | `order.test.ts` |
+| R8 Order breakdown | "returns the full breakdown of the worked example" (total 959.31), "rounds the total to 2 decimals" | "charges shipping when a subtotal of exactly 500 drops to 450 after the tier" (total 563), "ships free when the discounts leave exactly 500", "returns 0 for every field of an empty cart", "returns 0 for every field of an empty cart even with a coupon code", "rejects an unknown coupon code", "rejects SAVE20 when the subtotal is 799.99" | `order.test.ts` |
 | R9 Configuration | "uses the defaults when both variables are missing", "uses valid overrides", "sees a variable that changes between two calls" | "uses the defaults when both variables are empty". VAT_RATE 0 and 1 accepted. Text, spaces, negative numbers and a VAT_RATE of 1.01 rejected | `config.test.ts` |
-| R10 Async pricing | "resolves with the coupon for a known code", "resolves with the breakdown of the worked example", "resolves without a coupon" | "is still waiting for the catalog service after 40 ms", "rejects with the unknown-code error", "rejects an unknown coupon code", "rejects SAVE20 below its minimum" | `asyncPricing.test.ts` |
+| R10 Async pricing | "resolves with the coupon for a known code", "resolves with the breakdown of the worked example", "resolves without a coupon" | "is still waiting for the catalog service after 40 ms", "resolves with a total of 0 for an empty cart even with a coupon code", "rejects with the unknown-code error", "rejects an unknown coupon code", "rejects SAVE20 below its minimum" | `asyncPricing.test.ts` |
 | R11 No side effects | "leaves the items array and its items unchanged" | "leaves the coupon unchanged when FLAT50 is only partly used" | `order.test.ts`, `coupons.test.ts` |
 
 ## Fault log summary
@@ -72,9 +72,9 @@ Names in quotes are test names. A row of a `test.each` table is described by its
 | [#1](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/1) | `feature/pricing-engine` | The engine for R1 to R11 |
 | [#2](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/2) | `test/core-suite` | The first 69 test cases |
 | [#3](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/3) | `test/fault-seeding` | The fault log and 4 new tests |
-| [#4](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/4) | `docs/readme-and-ai-verification` | This README, the AI verification and the review round |
+| [#4](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/4) | `docs/readme-and-ai-verification` | This README, the AI verification, the review round and 2 new tests |
 
-The review was a **self-review**. No second person has reviewed the pull requests.
+The review was a **self-review**. No second person has reviewed the pull requests. Its comment on [#4](https://github.com/KarimNasser11/cartguard-pricing-test-suite/pull/4) was fixed with follow-up commits on the same branch.
 
 ## AI use
 
@@ -87,6 +87,7 @@ Its tests were not trusted because they passed. They were compared with the requ
 | No test noticed a missing `round2` on the subtotal or on the total | Faults F12 and F14 survived | Added a 0.10 + 0.20 cart and a total of 72.79 |
 | The async tests also passed when the 50 ms wait was removed | Fault F20 survived | Added a test that there is no answer yet after 40 ms |
 | No test checked that a coupon object stays unchanged (R11) | Fault F21 was caught only by luck, by an unrelated R8 test | Added a test that compares the coupon before and after |
+| `REQUIREMENTS.md` claimed that an empty cart with a coupon code was tested, but it was not | Self-review of pull request 4 | Added two tests with SAVE20, and checked both with a seeded fault. A SAVE10 test would have passed with the fault |
 
 If you are a student, your own statement has to describe your own use of AI.
 

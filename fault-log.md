@@ -85,3 +85,14 @@ After the faults above, 23 of the 73 tests had not been seen failing yet. A seco
 | C11 | `src/pricing.ts`, `>= 500` to `>= 499` | R3 | 1 failed, 72 passed |
 | C12 | `src/pricing.ts`, `>= 1000` to `>= 999` | R3 | 1 failed, 72 passed |
 | C13 | `src/pricing.ts`, lowest tier returns `5` | R3 | 7 failed, 66 passed |
+
+## Review round
+
+The self-review of pull request 4 found that no test passed a coupon code with an empty cart. Two tests were added (75 in total) and checked with two more faults, which are not part of the score.
+
+| Id | File and change | Breaks | Actual result |
+|---|---|---|---|
+| V01 | `src/order.ts`, `calculateOrder`: empty-cart check removed, so the code is looked up | R8 | 1 failed, 74 passed. R8 returns 0 for every field of an empty cart even with a coupon code |
+| V02 | `src/order.ts`, `priceOrder`: empty-cart check removed, so the code is looked up | R10 | 1 failed, 74 passed. R10 priceOrder resolves with a total of 0 for an empty cart even with a coupon code |
+
+The tests use SAVE20 on purpose. V01 was also tried with SAVE10 in the test, and all 75 tests passed: 10% of nothing is 0 with or without the fault, so a SAVE10 test could not have caught it.
