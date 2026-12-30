@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { applyCoupon, findCoupon } from '../src/coupons';
+import type { Coupon } from '../src/types';
 
 describe('R4 findCoupon', () => {
   // R4: outer spaces and letter case are ignored.
@@ -58,5 +59,16 @@ describe('R4 and R5 applyCoupon', () => {
     { remaining: 49.99, expected: 49.99 }, // only 49.99 is left to take
   ])('takes $expected for FLAT50 when $remaining is left', ({ remaining, expected }) => {
     expect(applyCoupon(remaining, remaining, findCoupon('FLAT50'))).toBe(expected);
+  });
+});
+
+describe('R11 no side effects on coupons', () => {
+  test('leaves the coupon unchanged when FLAT50 is only partly used', () => {
+    const coupon: Coupon = { kind: 'fixed', code: 'FLAT50', amountOff: 50, minimumSubtotal: 0 };
+
+    applyCoupon(30, 30, coupon);
+
+    // Only 30 of the 50 is used, but the coupon itself is still worth 50
+    expect(coupon).toEqual({ kind: 'fixed', code: 'FLAT50', amountOff: 50, minimumSubtotal: 0 });
   });
 });
