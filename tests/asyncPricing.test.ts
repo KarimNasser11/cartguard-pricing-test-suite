@@ -79,6 +79,14 @@ describe('R10 priceOrder', () => {
     expect(order.total).toBe(563);
   });
 
+  test('resolves with a total of 0 for an empty cart even with a coupon code', async () => {
+    // R8 and R10: an empty cart costs 0, the same as calculateOrder gives for these inputs
+    const expectation = expect(priceOrder([], 'SAVE20')).resolves.toMatchObject({ total: 0 });
+    await vi.runAllTimersAsync();
+
+    await expectation;
+  });
+
   test('rejects an unknown coupon code', async () => {
     const expectation = expect(priceOrder(aWorkedExampleCart(), 'SAVE99')).rejects.toThrow(
       /^Unknown coupon code.*SAVE99/,

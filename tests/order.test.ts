@@ -169,6 +169,22 @@ describe('R8 calculateOrder', () => {
     });
   });
 
+  test('returns 0 for every field of an empty cart even with a coupon code', () => {
+    // SAVE20 needs a subtotal of 800, so looking it up for an empty cart would throw
+    const order = calculateOrder([], 'SAVE20');
+
+    // R8: an empty cart returns 0 for every field, whatever the coupon code is
+    expect(order).toEqual({
+      subtotal: 0,
+      tierDiscount: 0,
+      couponDiscount: 0,
+      discountedAmount: 0,
+      vat: 0,
+      shipping: 0,
+      total: 0,
+    });
+  });
+
   test('rejects an unknown coupon code', () => {
     // R4: the unknown-code error reaches the caller
     expect(() => calculateOrder(aWorkedExampleCart(), 'SAVE99')).toThrow(
