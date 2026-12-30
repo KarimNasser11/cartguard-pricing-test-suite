@@ -1,0 +1,88 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { fetchCoupon, priceOrder } from '../src/order';
+import { aCartItem, aWorkedExampleCart } from './builders';
+import { clearPricingEnv } from './pricingEnv';
+
+let restorePricingEnv: () => void;
+
+// Fake timers replace the real clock, so the simulated 50 ms wait passes instantly and
+// always in the same way. runAllTimersAsync lets every pending wait finish.
+beforeEach(() => {
+  restorePricingEnv = clearPricingEnv();
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  restorePricingEnv();
+});
+
+describe('R10 fetchCoupon', () => {
+  test('resolves with the coupon for a known code', async () => {
+    const lookup = fetchCoupon('save10');
+    await vi.runAllTimersAsync();
+
+    const coupon = await lookup;
+
+    // R4: letter case is ignored, so save10 finds SAVE10
+    expect(coupon.code).toBe('SAVE10');
+  });
+
+  test('rejects with the unknown-code error', async () => {
+    // The expectation is attached first, so the rejection is handled when the timer fires
+    const expectation = expect(fetchCoupon('SAVE99')).rejects.toThrow(
+      /^Unknown coupon code.*SAVE99/,
+    );
+    await vi.runAllTimersAsync();
+
+    await expectation;
+  });
+});
+
+describe('R10 priceOrder', () => {
+  test('resolves with the breakdown of the worked example', async () => {
+    const pricing = priceOrder(aWorkedExampleCart(), 'SAVE10');
+    await vi.runAllTimersAsync();
+
+    const order = await pricing;
+
+    // Same working as the R8 worked example: 1100 - 165 - 93.5 = 841.5, vat 117.81, total 959.31
+    expect(order).toEqual({
+      subtotal: 1100,
+      tierDiscount: 165,
+      couponDiscount: 93.5,
+      discountedAmount: 841.5,
+      vat: 117.81,
+      shipping: 0,
+      total: 959.31,
+    });
+  });
+
+  test('resolves without a coupon', async () => {
+    const order = await priceOrder([aCartItem({ unitPrice: 250, quantity: 2 })]);
+
+    // subtotal 500 - tier 50 = 450, vat 63, shipping 50, total 563
+    expect(order.total).toBe(563);
+  });
+
+  test('rejects an unknown coupon code', async () => {
+    const expectation = expect(priceOrder(aWorkedExampleCart(), 'SAVE99')).rejects.toThrow(
+      /^Unknown coupon code.*SAVE99/,
+    );
+    await vi.runAllTimersAsync();
+
+    await expectation;
+  });
+
+  test('rejects SAVE20 below its minimum', async () => {
+    const cart = [aCartItem({ unitPrice: 799.99 })];
+
+    // R4: 799.99 is one piastre below the minimum of 800
+    const expectation = expect(priceOrder(cart, 'SAVE20')).rejects.toThrow(
+      /SAVE20.*at least 800.*received 799\.99/,
+    );
+    await vi.runAllTimersAsync();
+
+    await expectation;
+  });
+});
