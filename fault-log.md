@@ -55,20 +55,9 @@ Four faults survived, and one was killed for the wrong reason.
 
 **F22 is an equivalent mutant.** `lineTotal` rejects a quantity when `!Number.isInteger(quantity) || quantity < 1`. The second check is only reached by whole numbers, and there is no whole number between 0 and 1, so `< 1` and `<= 0` reject exactly the same values. No input can tell them apart, so no test can kill it.
 
-## Mutation score
-
-All 22 faults were seeded again after the new tests were added.
-
-| | Tests | Faults | Equivalent | Killed | Survived | Score |
-|---|---|---|---|---|---|---|
-| Before strengthening | 69 | 22 | 1 | 18 | 3 | 18 / 21 = 85.7% |
-| After strengthening | 73 | 22 | 1 | 21 | 0 | 21 / 21 = 100% |
-
-A score of 100% means that the suite catches these 21 faults. It does not prove that the engine has no bugs.
-
 ## Can every test fail?
 
-After the faults above, 23 of the 73 tests had not been seen failing yet. A second round was seeded in the same way to check them. It is not part of the score. With both rounds, **each of the 73 tests has failed at least once**.
+After F01 to F22, 23 of the 73 tests had not been seen failing yet. A second round was seeded in the same way to check them. It is not part of the score. With both rounds, **each of the 73 tests has failed at least once**.
 
 | Id | File and change | Breaks | Actual result |
 |---|---|---|---|
@@ -96,3 +85,38 @@ The self-review of pull request 4 found that no test passed a coupon code with a
 | V02 | `src/order.ts`, `priceOrder`: empty-cart check removed, so the code is looked up | R10 | 1 failed, 74 passed. R10 priceOrder resolves with a total of 0 for an empty cart even with a coupon code |
 
 The tests use SAVE20 on purpose. V01 was also tried with SAVE10 in the test, and all 75 tests passed: 10% of nothing is 0 with or without the fault, so a SAVE10 test could not have caught it.
+
+## Second review
+
+After pull request 4 was merged, 21 other faults were seeded to look for gaps that the first list had missed. No test was predicted for them in advance, so they are not part of the mutation score. Five survived. Four of them were real gaps, and each is now caught by a new test (79 tests in total).
+
+| Id | File and change | Breaks | Before (75 tests) | After (79 tests) | New test |
+|---|---|---|---|---|---|
+| N03 | `src/order.ts`, `buildBreakdown`: `round2` removed from the discounted amount | R8 | All 75 passed | 1 failed, 78 passed | R8 rounds the discounted amount to 2 decimals |
+| N06 | `src/order.ts`, `calculateOrder`: an empty code treated as "no coupon" | R4 | All 75 passed | 1 failed, 78 passed | R8 rejects an empty coupon code instead of ignoring it |
+| N07 | `src/order.ts`, `priceOrder`: an empty code treated as "no coupon" | R4, R10 | All 75 passed | 1 failed, 78 passed | R10 priceOrder rejects an empty coupon code instead of ignoring it |
+| N21 | `src/order.ts`, `couponLookupDelayMs`: `50` to `5000` | R10 | All 75 passed | 1 failed, 78 passed | R10 has answered after 100 ms |
+| N02 | `src/order.ts`, `buildBreakdown`: `round2` removed from the amount after the tier | Nothing found | All 75 passed | All 79 passed | None, see below |
+
+**N02 is treated as an equivalent mutant.** The amount after the tier is only used to calculate the coupon and the discounted amount, and both are rounded again. The engine was compared with and without the fault for every subtotal from 0.01 to 3000.00 with each coupon, and no result differed.
+
+The other 16 faults were caught by the 75 tests that already existed:
+
+| Ids | Faults |
+|---|---|
+| N01, N13, N15, N16 | Rounding removed from the tier discount or the percent coupon, rounding down, no protection against floating-point noise |
+| N04, N05 | Free shipping checked on the subtotal, or on the amount with VAT |
+| N08, N09, N10, N20 | VAT_RATE of 1 rejected, wrong default threshold, empty variable not defaulted, spaces accepted |
+| N11, N12, N14 | SAVE20 at 25%, a minimum of 801, minimum checked after the tier discount |
+| N17, N18, N19 | Fractions accepted as quantity, infinite or NaN price accepted, price 0 rejected |
+
+## Mutation score
+
+The score covers the 22 planned faults, F01 to F22. All of them were seeded again after the new tests were added.
+
+| | Tests | Faults | Equivalent | Killed | Survived | Score |
+|---|---|---|---|---|---|---|
+| Before strengthening | 69 | 22 | 1 | 18 | 3 | 18 / 21 = 85.7% |
+| After strengthening | 73 | 22 | 1 | 21 | 0 | 21 / 21 = 100% |
+
+A score of 100% means that the suite catches these 21 faults. It does not prove that the engine has no bugs.

@@ -42,6 +42,19 @@ describe('R10 fetchCoupon', () => {
     await lookup;
   });
 
+  test('has answered after 100 ms', async () => {
+    let hasAnswered = false;
+    const lookup = fetchCoupon('SAVE10').then(() => {
+      hasAnswered = true;
+    });
+
+    await vi.advanceTimersByTimeAsync(100);
+
+    // R10: the wait is about 50 ms, so the answer has arrived well before 100 ms
+    expect(hasAnswered).toBe(true);
+    await lookup;
+  });
+
   test('rejects with the unknown-code error', async () => {
     // The expectation is attached first, so the rejection is handled when the timer fires
     const expectation = expect(fetchCoupon('SAVE99')).rejects.toThrow(
@@ -90,6 +103,16 @@ describe('R10 priceOrder', () => {
   test('rejects an unknown coupon code', async () => {
     const expectation = expect(priceOrder(aWorkedExampleCart(), 'SAVE99')).rejects.toThrow(
       /^Unknown coupon code.*SAVE99/,
+    );
+    await vi.runAllTimersAsync();
+
+    await expectation;
+  });
+
+  test('rejects an empty coupon code instead of ignoring it', async () => {
+    // R4 and R10: an empty text is not in the catalog, so the lookup rejects it
+    const expectation = expect(priceOrder(aWorkedExampleCart(), '')).rejects.toThrow(
+      /^Unknown coupon code/,
     );
     await vi.runAllTimersAsync();
 
