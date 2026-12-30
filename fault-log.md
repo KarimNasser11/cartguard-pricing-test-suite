@@ -55,20 +55,9 @@ Four faults survived, and one was killed for the wrong reason.
 
 **F22 is an equivalent mutant.** `lineTotal` rejects a quantity when `!Number.isInteger(quantity) || quantity < 1`. The second check is only reached by whole numbers, and there is no whole number between 0 and 1, so `< 1` and `<= 0` reject exactly the same values. No input can tell them apart, so no test can kill it.
 
-## Mutation score
-
-All 22 faults were seeded again after the new tests were added.
-
-| | Tests | Faults | Equivalent | Killed | Survived | Score |
-|---|---|---|---|---|---|---|
-| Before strengthening | 69 | 22 | 1 | 18 | 3 | 18 / 21 = 85.7% |
-| After strengthening | 73 | 22 | 1 | 21 | 0 | 21 / 21 = 100% |
-
-A score of 100% means that the suite catches these 21 faults. It does not prove that the engine has no bugs.
-
 ## Can every test fail?
 
-After the faults above, 23 of the 73 tests had not been seen failing yet. A second round was seeded in the same way to check them. It is not part of the score. With both rounds, **each of the 73 tests has failed at least once**.
+After F01 to F22, 23 of the 73 tests had not been seen failing yet. A second round was seeded in the same way to check them. It is not part of the score. With both rounds, **each of the 73 tests has failed at least once**.
 
 | Id | File and change | Breaks | Actual result |
 |---|---|---|---|
@@ -99,7 +88,7 @@ The tests use SAVE20 on purpose. V01 was also tried with SAVE10 in the test, and
 
 ## Second review
 
-After pull request 4 was merged, 21 other faults were seeded to look for gaps that the first list had missed. No test was predicted for them in advance, so they are kept apart from the score above. Five survived. Four of them were real gaps, and each is now caught by a new test (79 tests in total).
+After pull request 4 was merged, 21 other faults were seeded to look for gaps that the first list had missed. No test was predicted for them in advance, so they are not part of the mutation score. Five survived. Four of them were real gaps, and each is now caught by a new test (79 tests in total).
 
 | Id | File and change | Breaks | Before (75 tests) | After (79 tests) | New test |
 |---|---|---|---|---|---|
@@ -120,3 +109,14 @@ The other 16 faults were caught by the 75 tests that already existed:
 | N08, N09, N10, N20 | VAT_RATE of 1 rejected, wrong default threshold, empty variable not defaulted, spaces accepted |
 | N11, N12, N14 | SAVE20 at 25%, a minimum of 801, minimum checked after the tier discount |
 | N17, N18, N19 | Fractions accepted as quantity, infinite or NaN price accepted, price 0 rejected |
+
+## Mutation score
+
+The score covers the 22 planned faults, F01 to F22. All of them were seeded again after the new tests were added.
+
+| | Tests | Faults | Equivalent | Killed | Survived | Score |
+|---|---|---|---|---|---|---|
+| Before strengthening | 69 | 22 | 1 | 18 | 3 | 18 / 21 = 85.7% |
+| After strengthening | 73 | 22 | 1 | 21 | 0 | 21 / 21 = 100% |
+
+A score of 100% means that the suite catches these 21 faults. It does not prove that the engine has no bugs.
