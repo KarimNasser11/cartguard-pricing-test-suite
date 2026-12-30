@@ -147,6 +147,14 @@ describe('R8 calculateOrder', () => {
     });
   });
 
+  test('rounds the discounted amount to 2 decimals', () => {
+    const order = calculateOrder([aCartItem({ unitPrice: 69.99 })], 'SAVE10');
+
+    // Coupon 69.99 x 10 / 100 = 6.999 -> 7. 69.99 - 7 = 62.99
+    // (floating point alone gives 62.989999999999995)
+    expect(order.discountedAmount).toBe(62.99);
+  });
+
   test('rounds the total to 2 decimals', () => {
     const order = calculateOrder([aCartItem({ unitPrice: 19.99 })]);
 
@@ -190,6 +198,11 @@ describe('R8 calculateOrder', () => {
     expect(() => calculateOrder(aWorkedExampleCart(), 'SAVE99')).toThrow(
       /^Unknown coupon code.*SAVE99/,
     );
+  });
+
+  test('rejects an empty coupon code instead of ignoring it', () => {
+    // R4: an empty text is not in the catalog. Only an omitted code means "no coupon"
+    expect(() => calculateOrder(aWorkedExampleCart(), '')).toThrow(/^Unknown coupon code/);
   });
 
   test('rejects SAVE20 when the subtotal is 799.99', () => {
